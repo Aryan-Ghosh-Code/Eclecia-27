@@ -572,11 +572,11 @@
     letter-spacing: 0.22em;
     text-transform: uppercase;
   }
-  .ev-hero-links a { display: inline-flex; align-items: center; gap: 10px; padding: 4px 0; color: rgba(240, 201, 109, 0.78); transition: color 0.25s; }
-  .ev-hero-links a::after { content: ""; width: 18px; height: 1px; background: currentColor; opacity: 0.6; transition: width 0.3s; }
-  .ev-hero-links a:hover { color: #f4d696; }
-  .ev-hero-links a:hover::after { width: 28px; }
-  .ev-hero-links a:focus-visible { outline: 1px solid rgba(240, 201, 109, 0.6); outline-offset: 4px; }
+  .ev-hero-links :is(a, button) { display: inline-flex; align-items: center; gap: 10px; padding: 4px 0; color: rgba(240, 201, 109, 0.78); transition: color 0.25s; }
+  .ev-hero-links :is(a, button)::after { content: ""; width: 18px; height: 1px; background: currentColor; opacity: 0.6; transition: width 0.3s; }
+  .ev-hero-links :is(a, button):hover { color: #f4d696; }
+  .ev-hero-links :is(a, button):hover::after { width: 28px; }
+  .ev-hero-links :is(a, button):focus-visible { outline: 1px solid rgba(240, 201, 109, 0.6); outline-offset: 4px; }
   .ev-hero-stage { margin: 0; }
   .ev-hero-orrery {
     display: block;

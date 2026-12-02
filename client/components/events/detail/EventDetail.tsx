@@ -13,7 +13,7 @@ import { entryOf, formatOf, known } from "@/lib/event-format";
 import { EventStage } from "./EventWorld";
 import { JumpLink, MobileRegisterBar, RevealOnScroll, StageArrival, WorldLink } from "./PageActions";
 import { RegistrationCard } from "./RegistrationCard";
-import { RegistrationGuide } from "./RegistrationGuide";
+import { RegistrationGuide, RegistrationGuideLink } from "./RegistrationGuide";
 import { RulesList } from "./RulesList";
 import { Closing, Coordinators, MoreFromWorld, Notices, HeroChart, Panel, Results, WayIn, type Standing } from "./Sections";
 import type { CSSProperties } from "react";
@@ -117,6 +117,7 @@ export function EventDetail({ data }: { data: EventPageData }) {
               {/* Laptops: where to read on, under the button. */}
               <p className="ev-hero-links">
                 <JumpLink to="rules">{event.rules.length ? `The ${event.rules.length} rules` : "Rules"}</JumpLink>
+                <RegistrationGuideLink variant="hero" />
                 {event.pocs.length > 0 && <JumpLink to="coordinators">Coordinators</JumpLink>}
                 {notices.length > 0 && <JumpLink to="notices">{notices.length === 1 ? "1 notice" : `${notices.length} notices`}</JumpLink>}
               </p>
@@ -186,7 +187,7 @@ export function EventDetail({ data }: { data: EventPageData }) {
         <Closing standing={standing} loginHref={loginHref} />
         <RevealOnScroll />
         <StageArrival />
-        {/* How registration and payment work: opens once per session on the first event page. */}
+        {/* How registration and payment work: opens once per session, and from the registration card. */}
         <RegistrationGuide />
         {canSignUp && <MobileRegisterBar name={event.name} detail={`${format} · ${entry.value}`} label={nextStep.label} href={nextStep.href} />}
         <SiteFooter />

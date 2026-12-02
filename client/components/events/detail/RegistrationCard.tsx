@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { GoldActionButton, GoldButton } from "@/components/common/GoldButton";
 import { ASSETS } from "@/constants/assets";
 import { entryOf, formatOf } from "@/lib/event-format";
+import { RegistrationGuideLink } from "./RegistrationGuide";
 import type { EventPageData } from "@/lib/event-page";
 
 type Props = Pick<EventPageData, "event" | "viewer"> & {
@@ -221,6 +222,7 @@ export function RegistrationCard({ event, viewer, ended = false }: Props) {
         </p>
       )}
       {body}
+      <RegistrationGuideLink />
     </section>
   );
 }
