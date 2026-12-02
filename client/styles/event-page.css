@@ -1680,3 +1680,99 @@ a:hover > .ev-call { background: rgba(217, 164, 65, 0.14); border-color: var(--g
   .ev-regbar,
   .ev-niche { transition: none; }
 }
+
+/* ---- How registration and payment work (RegistrationGuide) ----
+   A night-sky card over a dimmed page: the steps down a scrolling column, numbered in gold rings,
+   the payment step with its three moves laid out in a row; the footer asks for a read-through
+   the first time (scroll to the end, tick the box) and simply closes after that. */
+
+.ev-guide { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 72px 12px 16px; }
+.ev-guide-backdrop { position: absolute; inset: 0; background: rgba(2, 3, 5, 0.82); backdrop-filter: blur(6px); animation: ev-fade 0.35s ease both; }
+.ev-guide-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 680px;
+  max-height: 100%;
+  border: 1px solid transparent;
+  background:
+    var(--starfield) 0 0 / 360px 220px padding-box,
+    linear-gradient(165deg, rgba(19, 17, 13, 0.98) 0%, rgba(8, 9, 11, 0.99) 55%, rgba(6, 7, 8, 1) 100%) padding-box,
+    linear-gradient(150deg, rgba(255, 220, 140, 0.8), rgba(217, 164, 65, 0.2) 32%, rgba(217, 164, 65, 0.08) 60%, rgba(255, 216, 117, 0.55)) border-box;
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.95);
+  animation: ev-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ev-guide-head { position: relative; padding: 22px 24px 16px; text-align: center; border-bottom: 1px solid rgba(217, 164, 65, 0.22); }
+.ev-guide-kicker { font-family: var(--font-taiganja), Georgia, serif; font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: #f0c96d; }
+.ev-guide-title { margin-top: 8px; font-family: var(--font-cormorant), Georgia, serif; font-size: clamp(24px, 6vw, 32px); font-style: italic; font-weight: 600; line-height: 1.1; color: #f4d696; }
+.ev-guide-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; color: rgba(236, 228, 210, 0.7); transition: color 0.2s; }
+.ev-guide-x:hover { color: #f4d696; }
+
+.ev-guide-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 8px; }
+/* A thin gold scrollbar in place of the browser's white one. */
+.ev-guide-body { scrollbar-width: thin; scrollbar-color: rgba(217, 164, 65, 0.6) transparent; }
+.ev-guide-body::-webkit-scrollbar { width: 6px; }
+.ev-guide-body::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
+.ev-guide-body::-webkit-scrollbar-thumb { border-radius: 6px; background: linear-gradient(180deg, rgba(240, 201, 109, 0.75), rgba(217, 164, 65, 0.45)); }
+.ev-guide-body::-webkit-scrollbar-thumb:hover { background: #f0c96d; }
+.ev-guide-steps { display: grid; gap: 22px; }
+.ev-guide-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
+.ev-guide-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(240, 201, 109, 0.7);
+  border-radius: 50%;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 600;
+  color: #f4d696;
+  box-shadow: inset 0 0 0 3px rgba(8, 9, 11, 1), inset 0 0 0 4px rgba(240, 201, 109, 0.25);
+}
+.ev-guide-step-title { margin-top: 4px; font-family: var(--font-cormorant), Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1.2; color: var(--parchment); }
+.ev-guide-points { display: grid; gap: 8px; margin-top: 10px; }
+.ev-guide-points li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.6; color: rgba(236, 228, 210, 0.82); }
+.ev-guide-points li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 8px; height: 1px; background: rgba(240, 201, 109, 0.75); }
+.ev-guide-points strong { color: #f4d696; font-weight: 600; }
+.ev-guide-points code { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12.5px; letter-spacing: 0.06em; color: #f0c96d; }
+/* The three moves of paying, side by side (stacked on narrow phones). */
+.ev-guide-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.ev-guide-flow li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; text-align: center; font-family: var(--font-cormorant), Georgia, serif; font-size: 16px; font-weight: 600; line-height: 1.2; color: #f6eedb; border-top: 1px solid rgba(240, 201, 109, 0.45); background: linear-gradient(180deg, rgba(217, 164, 65, 0.08), transparent); }
+.ev-guide-flow li span { font-family: var(--font-taiganja), Georgia, serif; font-size: 10px; letter-spacing: 0.2em; color: #f0c96d; }
+@media (max-width: 420px) {
+  .ev-guide-flow { grid-template-columns: minmax(0, 1fr); }
+  .ev-guide-flow li { flex-direction: row; justify-content: flex-start; text-align: left; padding: 9px 10px; }
+}
+
+.ev-guide-foot { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 20px 20px; border-top: 1px solid rgba(217, 164, 65, 0.22); background: rgba(3, 4, 6, 0.6); }
+.ev-guide-hint { font-family: var(--font-taiganja), Georgia, serif; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(236, 228, 210, 0.6); animation: ev-fade 1.6s ease-in-out infinite alternate; }
+.ev-guide-check { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; color: rgba(236, 228, 210, 0.88); }
+.ev-guide-check input { width: 18px; height: 18px; accent-color: #d9a441; cursor: pointer; }
+
+/* The card's way back to the guide. */
+.ev-guide-link { display: block; margin: 18px auto 0; padding: 4px 0; border-bottom: 1px solid rgba(240, 201, 109, 0.4); font-family: var(--font-taiganja), Georgia, serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240, 201, 109, 0.85); transition: color 0.2s, border-color 0.2s; }
+.ev-guide-link:hover { color: #f4d696; border-color: #f4d696; }
+
+
+@media (min-width: 640px) {
+  .ev-guide { padding: 96px 24px 24px; }
+  .ev-guide-head { padding: 26px 32px 18px; }
+  .ev-guide-body { padding: 26px 32px 10px; }
+  .ev-guide-step { grid-template-columns: 40px minmax(0, 1fr); gap: 18px; }
+  .ev-guide-num { width: 40px; height: 40px; font-size: 20px; }
+  .ev-guide-step-title { font-size: 23px; }
+  .ev-guide-points li { font-size: 14.5px; }
+}
+/* Closing: the card sinks and softens while the backdrop lifts. */
+@keyframes ev-guide-out { to { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(4px); } }
+@keyframes ev-guide-fade-out { to { opacity: 0; } }
+.ev-guide[data-state="closing"] { pointer-events: none; }
+.ev-guide[data-state="closing"] .ev-guide-card { animation: ev-guide-out 0.34s cubic-bezier(0.4, 0, 0.7, 0.2) both; }
+.ev-guide[data-state="closing"] .ev-guide-backdrop { animation: ev-guide-fade-out 0.38s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .ev-guide-backdrop, .ev-guide-card, .ev-guide-hint { animation: none; }
+}
