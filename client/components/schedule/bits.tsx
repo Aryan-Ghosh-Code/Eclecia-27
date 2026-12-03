@@ -142,9 +142,10 @@ export function Eclipse({ className = "", children }: { className?: string; chil
 export function Dial({ size, glow, children }: { size: number; glow?: boolean; children: ReactNode }) {
   return (
     <span className="relative block shrink-0" style={{ width: size, height: size }}>
-      {glow && (
-        <img src={ART.corona} alt="" aria-hidden className="sch-breathe absolute -left-[32%] -top-[32%] h-[164%] w-[164%] max-w-none opacity-80 mix-blend-screen" />
-      )}
+      {/* Always there, faded in and out, so moving between days glows rather than blinks. */}
+      <span aria-hidden className="sch-dial-glow" data-on={glow || undefined}>
+        <img src={ART.corona} alt="" className="sch-breathe absolute -left-[32%] -top-[32%] h-[164%] w-[164%] max-w-none opacity-80 mix-blend-screen" />
+      </span>
       <img src={ART.medallion} alt="" aria-hidden className="absolute left-[14%] top-[14%] h-[72%] w-[72%] rounded-full brightness-50" />
       <img src={ART.chakra} alt="" aria-hidden className="sch-dial-art" />
       <span className="absolute inset-0 flex flex-col items-center justify-center [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">{children}</span>

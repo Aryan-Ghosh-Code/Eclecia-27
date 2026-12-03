@@ -170,7 +170,13 @@ a:focus-visible .sch-name { color: var(--sch-bright); }
   max-width: none;
   transform: translate(-49.874%, -48.771%);
 }
-.sch-dial-btn { transition: opacity 300ms; }
+.sch-dial-btn { transition: opacity 400ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sch-dial-btn[aria-selected="false"] { transform: scale(0.94); }
+.sch-dial-glow { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 500ms ease; }
+.sch-dial-glow[data-on] { opacity: 1; }
+/* A newly picked day: fades in, sliding a little from the side its dial sits on. */
+@keyframes sch-day-in { from { opacity: 0; transform: translate(calc(var(--dir, 0) * 22px), 6px); } }
+.sch-day-in { animation: sch-day-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .sch-dial-btn:hover,
 .sch-dial-btn:focus-visible { opacity: 1 !important; }
 
@@ -423,4 +429,9 @@ a:focus-visible .sch-name { color: var(--sch-bright); }
 @media (prefers-reduced-motion: reduce) {
   .sch-pulse, .sch-spin, .sch-breathe, .sch-sway { animation: none; }
   a:hover > .sch-card, a:focus-visible > .sch-card { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sch-day-in { animation: none; }
+  .sch-dial-btn, .sch-dial-glow { transition: none; }
 }

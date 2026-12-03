@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { SiteHeader } from "@/components/common/Header";
 import { SiteFooter } from "@/components/common/Footer";
 import { PageFade } from "@/components/common/PageFade";
@@ -38,10 +38,9 @@ function useFestNow(initialMs: number): FestNow {
 
 const isFestDay = (date: string) => FEST_DAYS.some((d) => d.date === date);
 
-/** Today during the fest, otherwise the first day with anything on it. */
+/** Today during the fest (the 15th opens on the 15th, and so on); any other day, the first day. */
 function openingDay(data: ScheduleData, today: string) {
-  if (isFestDay(today)) return today;
-  return data.days.find((d) => d.timed.length + d.untimed.length > 0)?.date ?? data.days[0].date;
+  return isFestDay(today) ? today : data.days[0].date;
 }
 
 /**
@@ -55,6 +54,8 @@ export function ScheduleView({ data, nowMs }: { data: ScheduleData; nowMs: numbe
   const [dayDate, setDayDate] = useState(() => openingDay(data, festClock(nowMs).date));
   const [view, setView] = useState<View>("timeline");
   const [venue, setVenue] = useState("");
+  /** -1 / 1: which way the last day change went, so the new day slides in from that side. */
+  const [dir, setDir] = useState(0);
 
   const names = useMemo(() => new Map(data.venues.map((v) => [v.key, v.name])), [data.venues]);
   const venueName = (key: string | null) => (key && names.get(key)) || "Venue TBA";
@@ -73,6 +74,9 @@ export function ScheduleView({ data, nowMs }: { data: ScheduleData; nowMs: numbe
   const dayVenues = new Set([...day.timed, ...day.untimed].map((e) => e.venue).filter(Boolean)).size;
 
   const pickDay = (date: string) => {
+    if (date === dayDate) return;
+    const order: string[] = data.days.map((d) => d.date);
+    setDir(order.indexOf(date) > order.indexOf(dayDate) ? 1 : -1);
     setDayDate(date);
     setVenue("");
   };
@@ -137,7 +141,8 @@ export function ScheduleView({ data, nowMs }: { data: ScheduleData; nowMs: numbe
 
               {/* The day, and the live panel beside it */}
               <div className="relative mx-auto mt-8 flex w-full max-w-6xl flex-col gap-10 px-4 md:px-8 lg:flex-row lg:items-start lg:gap-11">
-                <section aria-label={`${day.weekday}, ${day.day} January`} className="min-w-0 flex-1">
+                {/* Keyed by day: a new day fades in, sliding a little from the side it was picked on. */}
+                <section key={day.date} aria-label={`${day.weekday}, ${day.day} January`} className="sch-day-in min-w-0 flex-1" style={{ "--dir": dir } as CSSProperties}>
                   <div className="text-panel-shadow flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1.5">
                     <h2 className="font-display text-[28px] font-medium italic leading-tight md:text-[38px]">
                       {day.weekday}, {day.day} January
