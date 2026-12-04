@@ -101,7 +101,7 @@
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: 16px;
   font-size: 10px;
@@ -116,16 +116,16 @@
 }
 .ev-crumb-back {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   padding: 8px 0;
   font-family: Georgia, serif;
   letter-spacing: 0.1em;
   color: var(--parchment);
   transition: color 0.25s;
 }
-.ev-crumb-back span { margin-right: 12px; font-size: 20px; color: var(--gold); }
+.ev-crumb-back span { align-self: center; margin-right: 12px; font-size: 20px; line-height: 1; color: var(--gold); }
 .ev-crumb-back:hover { color: var(--gold); }
-.ev-crumb-rule { width: 1px; height: 18px; background: rgba(217, 164, 65, 0.41); }
+.ev-crumb-rule { align-self: center; width: 1px; height: 18px; background: rgba(217, 164, 65, 0.41); }
 .ev-crumb-world {
   font-family: var(--font-taiganja), Georgia, serif;
   font-size: 11px;
