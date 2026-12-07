@@ -274,6 +274,9 @@
   hyphens: auto;
 }
 .ev-chart-value[data-tba] { font-weight: 500; font-style: italic; color: rgba(236, 228, 210, 0.5); }
+/* Not announced yet: the same place, in a quieter italic, smaller than the figure it stands in for. */
+.ev-chart-prize-value[data-tba] { font-size: clamp(22px, 5.6vw, 28px); font-weight: 500; font-style: italic; color: rgba(244, 214, 150, 0.7); }
+.ev-leaf-time[data-tba] { font-weight: 500; font-style: italic; color: rgba(236, 228, 210, 0.6); }
 .ev-chart-note {
   margin-top: 1px;
   font-family: var(--font-cormorant), Georgia, serif;
@@ -376,7 +379,7 @@
   .ev-hero-cta { margin-top: 18px; }
   .ev-hero-story { margin-top: 26px; }
 }
-/* Phones: the date gets a leaf of the fest's calendar beside the arch (the month, the day large,
+/* Phones (and tablets, scaled up below): the date gets a leaf of the fest's calendar beside the arch (the month, the day large,
    the weekday and year, then the time between gold rules), and where, format and entry sit in a row
    of three under them, each under a small icon. Then the prize pool between two rules and the
    story. The way in is the bar pinned to the bottom of the screen (MobileRegisterBar), shown from
@@ -386,7 +389,7 @@
    sits towards the left, the figure's left edge 10px from the screen's, and the arch is as wide as
    lets the figure (1.48 times the arch) stop just short of the leaf (45vw - 16px), within 128 to
    172px, and less on short screens. */
-@media (max-width: 639px) {
+@media (max-width: 1199px) {
   .ev-hero {
     --arch: clamp(128px, min(calc(45vw - 16px), calc((100svh - 600px) * 0.8 + 20px)), 172px);
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -404,7 +407,8 @@
   .ev-hero-kind { margin-top: 2px; font-size: clamp(24px, 6.6vw, 28px); }
   /* Room under "Ramp Walk" for the figure's head; the stage nudged left so the figure starts 10px in. */
   .ev-hero-stage { justify-self: start; width: var(--arch); margin: 36px 0 0 calc(var(--arch) * 0.24 - 14px); }
-  .ev-hero-stage .ev-stage-figure { left: -24%; right: -24%; bottom: -9%; }
+  /* The figure in front of everything the arch draws: its floor line and the lotus on its crown. */
+  .ev-hero-stage .ev-stage-figure { left: -24%; right: -24%; bottom: -9%; z-index: 4; }
 
   .ev-chart-fact,
   .ev-chart-fact[data-f] { align-self: start; padding: 0 4px; text-align: center; }
@@ -464,30 +468,65 @@
   .ev-hero-desc { margin-bottom: 8px; font-size: 13.5px; line-height: 1.5; color: rgba(230, 222, 206, 0.86); }
   .ev-hero-meta { font-size: 9.5px; }
   .ev-hero-cta { margin-top: 16px; }
+}
+@media (max-width: 639px) {
   /* The register bar is the way in from the first screen. */
   .ev-page:has(.ev-regbar) .ev-hero-cta { display: none; }
   /* The lotus between the first screen and the rest is for wider screens. */
   .ev-body .ev-divider { display: none; }
 }
-/* Tablets: a larger arch, more room either side of it. */
+/* Tablets: the phone's layout, larger, in a centred column of three ~210px tracks (the breadcrumb
+   still runs edge to edge, in step with the atlas). The arch sits centred in its two tracks, the
+   figure spilling past it; the button stays in the page, under the prize, with the story after it.
+   The arch is as large as the column lets the figure be (1.48 times the arch) and the screen's
+   height allows (about 560px is everything else), within 150 to 240px. */
 @media (min-width: 640px) and (max-width: 1199px) {
-  .ev-hero { --arch: min(32vw, 30svh, 290px); --gap: 30px; }
-  .ev-chart-label { font-size: 10px; letter-spacing: 0.22em; }
-  .ev-chart-value { font-size: 23px; }
-  .ev-chart-note { font-size: 15px; }
-  .ev-chart-prize { margin-top: 20px; }
-  .ev-hero-cta { margin-top: 20px; }
+  .ev-hero {
+    --col: min(210px, calc((100vw - 11vw) / 3));
+    --arch: clamp(150px, min(calc(var(--col) * 2 / 1.48 - 24px), calc((100svh - 560px) * 0.8)), 240px);
+    grid-template-columns: minmax(0, 1fr) repeat(3, var(--col)) minmax(0, 1fr);
+    grid-template-areas:
+      "crumb crumb crumb crumb crumb"
+      ". name name name ."
+      ". stage stage when ."
+      ". where format entry ."
+      ". prize prize prize ."
+      ". cta cta cta ."
+      ". story story story .";
+  }
+  .ev-hero-name { margin: 10px 0 4px; }
+  .ev-hero-kind { margin-top: 4px; font-size: clamp(30px, 4.4vw, 40px); }
+  .ev-hero-stage { justify-self: center; margin: calc(var(--arch) * 0.16 + 14px) 0 0; }
+  .ev-chart-fact[data-f="when"] { margin-top: calc(var(--arch) * 0.16 + 14px); padding: 0 0 0 10px; }
+  .ev-chart-leaf { padding: 16px 0 18px; }
+  .ev-leaf-month { font-size: 12px; }
+  .ev-leaf-day { font-size: 100px; }
+  .ev-leaf-year { font-size: 18px; }
+  .ev-leaf-time { margin-top: 12px; padding-top: 12px; font-size: 19px; }
+  .ev-chart-fact:is([data-f="where"], [data-f="format"], [data-f="entry"]) { margin-top: 34px; }
+  .ev-chart-icon { width: 22px; height: 22px; margin-bottom: 7px; }
+  .ev-chart-label { font-size: 11px; letter-spacing: 0.22em; }
+  .ev-chart-value { margin-top: 6px; font-size: 23px; }
+  .ev-chart-note { font-size: 15.5px; }
+  .ev-chart-prize { margin-top: 30px; }
+  .ev-chart-prize .ev-chart-label { font-size: 12px; }
+  .ev-chart-prize-value { margin-top: 6px; font-size: 48px; }
+  .ev-hero-cta { margin-top: 26px; }
+  .ev-hero-story { margin-top: 30px; }
+  .ev-hero-desc { max-width: 60ch; margin-bottom: 12px; font-size: 16px; line-height: 1.6; }
+  .ev-hero-meta { font-size: 10.5px; }
 }
-/* Tablets on their side and other short screens: a smaller arch and name, so the button and the
-   start of the story still land on the first screen. */
+/* Tablets on their side and other short screens: a smaller name and tighter gaps, so the button
+   still lands on the first screen (the story follows it, below). */
 @media (min-width: 640px) and (max-width: 1199px) and (max-height: 860px) {
-  .ev-hero { --arch: min(28vw, 25svh, 250px); }
-  .ev-hero-name { margin: 4px 0 10px; }
-  .ev-hero-title { --title-max: clamp(48px, 6vw, 58px); }
-  .ev-hero-kind { font-size: clamp(28px, 3.4vw, 34px); }
-  .ev-chart-prize { margin-top: 10px; }
-  .ev-hero-cta { margin-top: 12px; }
-  .ev-hero-story { margin-top: 20px; }
+  .ev-hero-name { margin: 2px 0 0; }
+  .ev-hero-title { --title-max: clamp(46px, 5.6vw, 56px); }
+  .ev-hero-kind { font-size: clamp(26px, 3.2vw, 32px); }
+  .ev-leaf-day { font-size: 84px; }
+  .ev-chart-fact:is([data-f="where"], [data-f="format"], [data-f="entry"]) { margin-top: 22px; }
+  .ev-chart-prize { margin-top: 18px; }
+  .ev-chart-prize-value { font-size: 42px; }
+  .ev-hero-cta { margin-top: 16px; }
 }
 
 /* Laptops: the copy on the left, the dial and its chart on the right. Empty rows above and below
@@ -539,6 +578,23 @@
   .ev-hero-links a:hover::after { width: 28px; }
   .ev-hero-links a:focus-visible { outline: 1px solid rgba(240, 201, 109, 0.6); outline-offset: 4px; }
   .ev-hero-stage { margin: 0; }
+  .ev-hero-orrery {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    z-index: -1;
+    width: 250%;
+    max-width: none;
+    translate: -50% -42%;
+    opacity: 0.4;
+    pointer-events: none;
+    user-select: none;
+    /* Fades out towards its ends, so it never meets the copy on the left with a hard tip. */
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    animation: ev-fade 2s ease calc(var(--ev-t0, 0s) + 0.6s) both;
+  }
 
   .ev-chart-fact { text-shadow: 0 1px 2px #020406, 0 2px 16px #020406; }
   /* A soft pool of shadow behind each fact (no box): lifts it off the orrery and the stars. */

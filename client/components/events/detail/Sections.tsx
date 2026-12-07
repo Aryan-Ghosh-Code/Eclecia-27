@@ -21,20 +21,16 @@ import { initials, known, phone, postedOn, prizeOf, type PageEvent } from "@/lib
  */
 export function HeroChart({ event, format, entry }: { event: PageEvent; format: string; entry: { value: string; note?: string } }) {
   // The day on its own line ("16 January 2027") and the time under it ("2:30 PM – 4:00 PM"):
-  // joined they wrap badly in a narrow column. No time yet: the duration, if known.
+  // joined they wrap badly in a narrow column. No time yet: the duration, if known, else
+  // "Time to be announced". Every fact always shows, saying "To be announced" until it is set.
   const date = known(event.date) ? event.date : "";
-  const time = known(event.time) ? event.time : known(event.duration) ? `Duration: ${event.duration}` : undefined;
+  const time = known(event.time) ? event.time : known(event.duration) ? `Duration: ${event.duration}` : "Time to be announced";
   const where = known(event.venue) ? event.venue : "";
   const prize = prizeOf(event);
   const leaf = date ? calendarLeaf(date) : null;
   const facts: { id: string; label: string; value: string; note?: string; icon?: ReactNode }[] = [
-    // Nothing fixed yet: one honest line instead of two empty ones.
-    ...(!date && !where
-      ? [{ id: "when", label: "When & where", value: "" }]
-      : [
-          { id: "when", label: "When", value: date, note: date ? time : undefined },
-          { id: "where", label: "Where", value: where, icon: <PinIcon /> },
-        ]),
+    { id: "when", label: "When", value: date, note: date ? time : undefined },
+    { id: "where", label: "Where", value: where, icon: <PinIcon /> },
     { id: "format", label: "Format", value: format, icon: <PeopleIcon solo={!event.isTeamEvent} /> },
     { id: "entry", label: "Entry", value: entry.value, note: entry.note, icon: <TicketIcon /> },
   ];
@@ -63,18 +59,20 @@ export function HeroChart({ event, format, entry }: { event: PageEvent; format: 
                 {leaf.weekday} {leaf.year}
               </span>
               {/* "11:00 AM –" over "3:00 PM": the dash stays with the start time when it wraps. */}
-              {time && <span className="ev-leaf-time">{time.replace(/\s+[–-]\s+/, " – ")}</span>}
+              <span className="ev-leaf-time" data-tba={known(event.time) ? undefined : ""}>
+                {time.replace(/\s+[–-]\s+/, " – ")}
+              </span>
             </dd>
           )}
         </div>
       ))}
-      {prize && (
-        <div className="ev-chart-prize" style={{ "--n": facts.length } as CSSProperties}>
-          <img src={ASSETS.cloudinary.minisun} alt="" aria-hidden draggable={false} className="ev-chart-sun" />
-          <dt className="ev-chart-label">Prize pool</dt>
-          <dd className="ev-chart-prize-value">{prize}</dd>
-        </div>
-      )}
+      <div className="ev-chart-prize" style={{ "--n": facts.length } as CSSProperties}>
+        <img src={ASSETS.cloudinary.minisun} alt="" aria-hidden draggable={false} className="ev-chart-sun" />
+        <dt className="ev-chart-label">Prize pool</dt>
+        <dd className="ev-chart-prize-value" data-tba={prize ? undefined : ""}>
+          {prize || "To be announced"}
+        </dd>
+      </div>
     </dl>
   );
 }

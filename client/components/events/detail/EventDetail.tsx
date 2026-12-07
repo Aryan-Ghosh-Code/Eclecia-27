@@ -122,6 +122,9 @@ export function EventDetail({ data }: { data: EventPageData }) {
             </div>
 
             <div className="ev-hero-stage">
+              {/* Laptops: the atlas's tilted orrery behind the dial, so the event sits at the heart
+                  of the same system the atlas shows. */}
+              <img className="ev-hero-orrery" src={atlasArt.shared("orbit-perspective-v2")} alt="" aria-hidden draggable={false} />
               <EventStage art={event.art || undefined} ring={ring} />
             </div>
             <HeroChart event={event} format={format} entry={entry} />
@@ -131,17 +134,18 @@ export function EventDetail({ data }: { data: EventPageData }) {
             {/* The lotus divider (as under every title on the landing) between the first screen and the reading. */}
             <img src={ASSETS.cloudinary.divider} alt="" aria-hidden draggable={false} className="ev-divider" data-reveal="" />
             {/* Phones: one column ordered registration → results → rules → coordinators → notices
-                (notices are usually empty, so they go last). Desktop: reading on the left
-                (results, rules, notices), registration + coordinators sticky on the right.
+                (notices are usually empty, so they go last). Tablets: the rules full width, then
+                registration and coordinators side by side under them. Desktop: reading on the
+                left (results, rules, notices), registration + coordinators sticky on the right.
                 Blocks marked data-reveal rise in as they scroll into view (RevealOnScroll). */}
-            <div className="mt-6 flex flex-col gap-7 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-12">
+            <div className="mt-6 flex flex-col gap-7 sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
               <div className="contents lg:flex lg:flex-col lg:gap-9">
                 {results && (
-                  <div className="order-2" data-reveal="">
+                  <div className="order-2 sm:col-span-2 lg:col-span-1" data-reveal="">
                     <Results results={results} />
                   </div>
                 )}
-                <div className="order-3" data-reveal="">
+                <div className="order-3 sm:col-span-2 lg:col-span-1" data-reveal="">
                   <Panel id="rules" kicker="Before you register" title="Rules" meta={event.rules.length ? `${event.rules.length} in all` : undefined}>
                     {event.rules.length ? (
                       <RulesList rules={event.rules} />
@@ -155,13 +159,13 @@ export function EventDetail({ data }: { data: EventPageData }) {
                     )}
                   </Panel>
                 </div>
-                <div className="order-5" data-reveal="">
+                <div className="order-5 sm:col-span-2 lg:col-span-1" data-reveal="">
                   <Notices notices={notices} />
                 </div>
               </div>
 
               <div className="contents lg:sticky lg:top-28 lg:flex lg:flex-col lg:gap-7">
-                <div className="order-1" data-reveal="" data-late="">
+                <div className={`order-1 sm:order-4 ${event.pocs.length > 0 ? "" : "sm:col-span-2 lg:col-span-1"}`} data-reveal="" data-late="">
                   <Suspense fallback={null}>
                     <RegistrationCard event={event} viewer={viewer} ended={Boolean(results)} />
                   </Suspense>
