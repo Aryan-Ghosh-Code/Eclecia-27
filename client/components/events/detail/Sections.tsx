@@ -11,60 +11,90 @@ import { EventNiche } from "./EventWorld";
 import { JumpButton, WorldButton } from "./PageActions";
 import { initials, known, phone, postedOn, prizeOf, type PageEvent } from "@/lib/event-format";
 
-/* ---- Ticket ---------------------------------------------------------------- */
+/* ---- The essentials, around the stage ------------------------------------------- */
 
-/** The four things people look for first, printed like the festival pass, with the prize pool on a tear-off stub. */
-export function Ticket({ event, format, entry }: { event: PageEvent; format: string; entry: { value: string; note?: string } }) {
+/**
+ * The four things people look for first, annotating the stage like a star chart: when and where on
+ * its left, format and entry on its right, each with a fine line out to it, and the prize pool
+ * under it on a short horizon with the fest's little sun. The dl lays out nothing itself
+ * (display: contents): each fact takes its own place in the hero's grid (event-page.css).
+ */
+export function HeroChart({ event, format, entry }: { event: PageEvent; format: string; entry: { value: string; note?: string } }) {
   // The day on its own line ("16 January 2027") and the time under it ("2:30 PM – 4:00 PM"):
-  // joined they wrap badly in a narrow cell. No time yet: the duration, if known.
+  // joined they wrap badly in a narrow column. No time yet: the duration, if known.
   const date = known(event.date) ? event.date : "";
   const time = known(event.time) ? event.time : known(event.duration) ? `Duration: ${event.duration}` : undefined;
   const where = known(event.venue) ? event.venue : "";
   const prize = prizeOf(event);
+  const leaf = date ? calendarLeaf(date) : null;
+  const facts: { id: string; label: string; value: string; note?: string; icon?: ReactNode }[] = [
+    // Nothing fixed yet: one honest line instead of two empty ones.
+    ...(!date && !where
+      ? [{ id: "when", label: "When & where", value: "" }]
+      : [
+          { id: "when", label: "When", value: date, note: date ? time : undefined },
+          { id: "where", label: "Where", value: where, icon: <PinIcon /> },
+        ]),
+    { id: "format", label: "Format", value: format, icon: <PeopleIcon solo={!event.isTeamEvent} /> },
+    { id: "entry", label: "Entry", value: entry.value, note: entry.note, icon: <TicketIcon /> },
+  ];
 
   return (
-    <div className="ev-ticket">
-      {/* One sweep of light across the foil once the ticket has landed, and again on hover. */}
-      <span aria-hidden className="ev-ticket-sheen" />
-      <dl className="ev-ticket-facts">
-        {/* Nothing fixed yet: one honest line instead of two empty cells. */}
-        {!date && !where ? (
-          <Fact icon={<CalendarIcon />} label="When & where" value="" wide />
-        ) : (
-          <>
-            <Fact icon={<CalendarIcon />} label="When" value={date} note={date ? time : undefined} />
-            <Fact icon={<PinIcon />} label="Where" value={where} />
-          </>
-        )}
-        <Fact icon={<PeopleIcon solo={!event.isTeamEvent} />} label="Format" value={format} />
-        <Fact icon={<TicketIcon />} label="Entry" value={entry.value} note={entry.note} />
-      </dl>
+    <dl className="ev-chart">
+      {facts.map((f, i) => (
+        <div key={f.id} className="ev-chart-fact" data-f={f.id} style={{ "--n": i } as CSSProperties}>
+          <span aria-hidden className="ev-chart-node" />
+          {f.icon && (
+            <span aria-hidden className="ev-chart-icon">
+              {f.icon}
+            </span>
+          )}
+          <dt className="ev-chart-label">{f.label}</dt>
+          <dd className="ev-chart-value" data-tba={f.value ? undefined : ""}>
+            {f.value || "To be announced"}
+          </dd>
+          {f.note && <dd className="ev-chart-note">{f.note}</dd>}
+          {/* Phones: the date as a leaf of the fest's calendar (the plain lines above are hidden there). */}
+          {f.id === "when" && leaf && (
+            <dd className="ev-chart-leaf">
+              <span className="ev-leaf-month">{leaf.month}</span>
+              <span className="ev-leaf-day">{leaf.day}</span>
+              <span className="ev-leaf-year">
+                {leaf.weekday} {leaf.year}
+              </span>
+              {/* "11:00 AM –" over "3:00 PM": the dash stays with the start time when it wraps. */}
+              {time && <span className="ev-leaf-time">{time.replace(/\s+[–-]\s+/, " – ")}</span>}
+            </dd>
+          )}
+        </div>
+      ))}
       {prize && (
-        <div className="ev-ticket-stub">
-          <img src={ASSETS.cloudinary.minisun} alt="" aria-hidden draggable={false} className="ev-stub-sun" />
-          <div>
-            <span className="ev-label">Prize pool</span>
-            <span className="ev-ticket-prize">{prize}</span>
-          </div>
+        <div className="ev-chart-prize" style={{ "--n": facts.length } as CSSProperties}>
+          <img src={ASSETS.cloudinary.minisun} alt="" aria-hidden draggable={false} className="ev-chart-sun" />
+          <dt className="ev-chart-label">Prize pool</dt>
+          <dd className="ev-chart-prize-value">{prize}</dd>
         </div>
       )}
-    </div>
+    </dl>
   );
 }
 
-function Fact({ icon, label, value, note, wide }: { icon: ReactNode; label: string; value: string; note?: string; wide?: boolean }) {
-  return (
-    <div className={`ev-fact${wide ? " ev-fact-wide" : ""}`}>
-      <dt className="ev-label flex items-center gap-2">
-        <span className="text-gold/80">{icon}</span>
-        {label}
-      </dt>
-      <dd className="ev-fact-value" data-tba={value ? undefined : ""}>
-        {value || "To be announced"}
-      </dd>
-      {note && <dd className="ev-fact-note">{note}</dd>}
-    </div>
-  );
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** "15 January 2027" → its parts and weekday for the calendar leaf; null for anything else (then the plain line shows). */
+function calendarLeaf(date: string) {
+  const m = /^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})$/.exec(date.trim());
+  if (!m) return null;
+  const month = MONTHS.findIndex((name) => name.startsWith(m[2].toLowerCase().slice(0, 3)));
+  if (month < 0) return null;
+  const when = new Date(Date.UTC(Number(m[3]), month, Number(m[1])));
+  if (when.getUTCDate() !== Number(m[1])) return null;
+  return {
+    day: m[1],
+    month: MONTHS[month][0].toUpperCase() + MONTHS[month].slice(1),
+    year: m[3],
+    weekday: when.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" }),
+  };
 }
 
 /* ---- Panels ------------------------------------------------------------------ */
@@ -323,19 +353,11 @@ export function Closing({ standing, loginHref }: { standing: Standing; loginHref
 
 /* ---- Icons (thin line, inherit colour) ----------------------------------------- */
 
-const icon = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const icon = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-function CalendarIcon() {
-  return (
-    <svg aria-hidden {...icon}>
-      <rect x="3.5" y="5" width="17" height="15" rx="1.5" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
-  );
-}
 function PinIcon() {
   return (
-    <svg aria-hidden {...icon}>
+    <svg {...icon}>
       <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
       <circle cx="12" cy="10" r="2.3" />
     </svg>
@@ -343,12 +365,12 @@ function PinIcon() {
 }
 function PeopleIcon({ solo }: { solo: boolean }) {
   return solo ? (
-    <svg aria-hidden {...icon}>
+    <svg {...icon}>
       <circle cx="12" cy="8" r="3.5" />
       <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
     </svg>
   ) : (
-    <svg aria-hidden {...icon}>
+    <svg {...icon}>
       <circle cx="9" cy="8.5" r="3" />
       <circle cx="16.5" cy="9.5" r="2.4" />
       <path d="M3.5 19.5c.7-3.1 2.9-4.8 5.5-4.8s4.8 1.7 5.5 4.8M14.5 14.9c2.6-.4 5 1 5.8 4.1" />
@@ -357,7 +379,7 @@ function PeopleIcon({ solo }: { solo: boolean }) {
 }
 function TicketIcon() {
   return (
-    <svg aria-hidden {...icon}>
+    <svg {...icon}>
       <path d="M3.5 7.5h17v3a2 2 0 0 0 0 3v3h-17v-3a2 2 0 0 0 0-3z" />
       <path d="M14 7.5v9" strokeDasharray="1.5 2" />
     </svg>

@@ -9,12 +9,13 @@ import { ASSETS } from "@/constants/assets";
 import { atlasArt } from "@/constants/events";
 import { depth } from "@/lib/depth";
 import type { EventPageData } from "@/lib/event-page";
-import { entryOf, formatOf } from "@/lib/event-format";
+import { entryOf, formatOf, known } from "@/lib/event-format";
 import { EventStage } from "./EventWorld";
-import { MobileRegisterBar, RevealOnScroll, StageArrival, WorldLink } from "./PageActions";
+import { JumpLink, MobileRegisterBar, RevealOnScroll, StageArrival, WorldLink } from "./PageActions";
 import { RegistrationCard } from "./RegistrationCard";
 import { RulesList } from "./RulesList";
-import { Closing, Coordinators, MoreFromWorld, Notices, Panel, Results, Ticket, WayIn, type Standing } from "./Sections";
+import { Closing, Coordinators, MoreFromWorld, Notices, HeroChart, Panel, Results, WayIn, type Standing } from "./Sections";
+import type { CSSProperties } from "react";
 import "@/styles/event-page.css";
 
 /**
@@ -22,8 +23,9 @@ import "@/styles/event-page.css";
  * fits everything needed to decide: the event on stage (its art before the
  * eclipse, in an arched window; not the atlas's planet, so arriving from the
  * atlas feels like arriving somewhere), its name and story, a Register now
- * button, and the essentials (when, where, format, entry, prize) on a
- * pass-style ticket. Below it: the registration card (sticky on desktop,
+ * button, and the essentials (when, where, format, entry, prize) set
+ * round the stage like a star chart: an arch on phones and tablets, a turning
+ * dial on laptops. Below it: the registration card (sticky on desktop,
  * first on phones), results, rules, coordinators, notices (usually empty, so
  * last), the rest of the world, and a closing scene (the eclipse setting
  * behind the landing's hills, with the way in once more).
@@ -45,6 +47,11 @@ export function EventDetail({ data }: { data: EventPageData }) {
   // Where this visitor stands: decides the hero's button and the closing scene's line.
   const standing: Standing = results ? "results" : registered ? "registered" : !event.isActive ? "soon" : !viewer.signedIn ? "signin" : "open";
   const hosts = event.clubs.join(" × ");
+  // Engraved round the dial on laptops: the world, the kind, the fest, the day and the place.
+  const ring = [category?.name, event.kind, "Eclecia \u201927", known(event.date) ? event.date : "", "Heritage Institute of Technology"]
+    .filter(Boolean)
+    .join("\u2003\u2003")
+    .toUpperCase();
 
   return (
     <PageFade className="min-h-dvh">
@@ -65,8 +72,8 @@ export function EventDetail({ data }: { data: EventPageData }) {
         <SiteHeader />
 
         <main className="relative z-10 flex-1">
-          {/* First screen: everything needed to decide, at a glance. The event on stage,
-              its name and story, the way in, and the essentials on the ticket. */}
+          {/* First screen: everything needed to decide, at a glance. The event on stage with
+              its essentials round it, its name and story, and the way in. */}
           <header className="ev-hero">
             <nav aria-label="Breadcrumb" className="ev-crumb">
               <TransitionLink href="/events" className="ev-crumb-back">
@@ -82,33 +89,42 @@ export function EventDetail({ data }: { data: EventPageData }) {
               )}
             </nav>
 
-            <div className="ev-hero-stage">
-              <EventStage art={event.art || undefined} />
-            </div>
-
             <div className="ev-hero-copy">
-              <h1 className="ev-hero-title">{event.name}</h1>
-              {/* The kind in the gold script the schedule and atlas set under their titles. */}
-              {event.kind && <p className="ev-hero-kind">{event.kind}</p>}
-              {/* The lotus divider that sits under every title on the site. */}
-              <img src={ASSETS.cloudinary.divider} alt="" aria-hidden draggable={false} className="ev-hero-divider" />
-              <p className="ev-hero-desc">{event.description}</p>
-              {hosts && (
-                <p className="ev-hero-meta">
-                  <span>Hosted by</span>
-                  {hosts}
-                </p>
-              )}
-
+              <div className="ev-hero-name">
+                {/* As the atlas introduces the event: its world first. */}
+                {category && <p className="ev-hero-world">The {category.name} world</p>}
+                {/* --len lets a long name step down in size on laptops so it stays on one line. */}
+                <h1 className="ev-hero-title" style={{ "--len": event.name.length } as CSSProperties}>
+                  {event.name}
+                </h1>
+                {/* The kind in the gold script the schedule and atlas set under their titles. */}
+                {event.kind && <p className="ev-hero-kind">{event.kind}</p>}
+              </div>
+              <div className="ev-hero-story">
+                <p className="ev-hero-desc">{event.description}</p>
+                {hosts && (
+                  <p className="ev-hero-meta">
+                    <span>Hosted by</span>
+                    {hosts}
+                  </p>
+                )}
+              </div>
               {/* The way in, on the first screen. */}
               <div id="hero-cta" className="ev-hero-cta">
                 <WayIn standing={standing} loginHref={loginHref} />
               </div>
+              {/* Laptops: where to read on, under the button. */}
+              <p className="ev-hero-links">
+                <JumpLink to="rules">{event.rules.length ? `The ${event.rules.length} rules` : "Rules"}</JumpLink>
+                {event.pocs.length > 0 && <JumpLink to="coordinators">Coordinators</JumpLink>}
+                {notices.length > 0 && <JumpLink to="notices">{notices.length === 1 ? "1 notice" : `${notices.length} notices`}</JumpLink>}
+              </p>
             </div>
 
-            <div className="ev-hero-ticket">
-              <Ticket event={event} format={format} entry={entry} />
+            <div className="ev-hero-stage">
+              <EventStage art={event.art || undefined} ring={ring} />
             </div>
+            <HeroChart event={event} format={format} entry={entry} />
           </header>
 
           <div className="ev-body">

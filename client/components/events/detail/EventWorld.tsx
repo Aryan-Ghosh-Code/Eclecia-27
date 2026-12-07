@@ -13,9 +13,34 @@ import { depth } from "@/lib/depth";
  * land somewhere new, not on the picture it just left. The eclipse and the
  * figure sit at their own depths for the site's mouse parallax.
  */
-export function EventStage({ art }: { art?: string }) {
+export function EventStage({ art, ring }: { art?: string; ring?: string }) {
   return (
     <div className="ev-stage" aria-hidden>
+      {/* Laptops only: the stage becomes a round window in a turning dial (see "The dial" in
+          event-page.css). Ticks, an engraved band with the event's name and the fest, and a
+          small planet on the outer orbit. */}
+      <svg className="ev-stage-dial" viewBox="0 0 200 200">
+        <defs>
+          <path id="ev-dial-band" d="M100 100 m-93.5 0 a93.5 93.5 0 1 1 187 0 a93.5 93.5 0 1 1 -187 0" />
+        </defs>
+        <circle cx="100" cy="100" r="99" />
+        <circle cx="100" cy="100" r="88.5" className="ev-dial-faint" />
+        <g className="ev-dial-turn">
+          {ring && (
+            <text className="ev-dial-text">
+              <textPath href="#ev-dial-band" textLength="580" lengthAdjust="spacing">
+                {ring}
+              </textPath>
+            </text>
+          )}
+          {DIAL_TICKS.map((a) => (
+            <line key={a} x1="100" y1={a % 30 === 0 ? 11.5 : 12.5} x2="100" y2={a % 30 === 0 ? 17 : 15} transform={`rotate(${a} 100 100)`} className={a % 30 === 0 ? "ev-dial-major" : undefined} />
+          ))}
+        </g>
+        <g className="ev-dial-planet">
+          <circle cx="100" cy="1" r="2.2" />
+        </g>
+      </svg>
       <div className="ev-stage-frame">
         <img className="ev-stage-dust" src={atlasArt.shared("gold-dust")} alt="" draggable={false} />
         <div className="ev-stage-eclipse" style={depth(5)}>
@@ -52,6 +77,8 @@ export function EventStage({ art }: { art?: string }) {
     </div>
   );
 }
+
+const DIAL_TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 
 /**
  * The hero's stage in miniature, for the other events of the same world: a

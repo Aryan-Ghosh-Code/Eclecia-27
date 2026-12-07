@@ -22,6 +22,22 @@ export function JumpButton({ to, variant = "solid", children }: { to: string; va
   );
 }
 
+/** A quiet text link that glides to a section of this page (the hero's "Rules" and "Coordinators"). */
+export function JumpLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+  return (
+    <a
+      href={`#${to}`}
+      className={className}
+      onClick={(e) => {
+        e.preventDefault();
+        jump(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 /**
  * Link back to the atlas that reopens it inside this event's world (the atlas
  * reads the saved spot), even when the visitor arrived from a shared link.
@@ -199,8 +215,11 @@ export function MobileRegisterBar({ name, detail, label, href }: { name: string;
   useEffect(() => {
     const card = document.getElementById("register");
     if (!card) return;
-    // Any other way in on screen (the hero's button, the card, the closing scene's button) or the footer: stay out of the way.
-    const watched = [card, document.getElementById("hero-cta"), document.getElementById("closing-cta"), document.querySelector("footer")].filter(
+    // Shown from the moment the first screen's button scrolls away (it is the visitor's next step
+    // all the way down, card included), and from the start on phones, where the hero hides its own
+    // button in favour of this bar; out of the way only while another button is on screen at the
+    // top or the end of the page (the hero's, the closing scene's) or the footer is.
+    const watched = [document.getElementById("hero-cta"), document.getElementById("closing-cta"), document.querySelector("footer")].filter(
       (el): el is HTMLElement => Boolean(el),
     );
     const inView = new Map<Element, boolean>();
